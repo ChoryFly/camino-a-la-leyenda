@@ -330,7 +330,7 @@ E.mgrMatchStart = function(){
  const S1=aiSide(opp,E.teamName(opp),{bonus:home?0:hb}); L.oppHb=home?0:hb;
  if(derby){ const d=(S0.pl.reduce((s,x)=>s+x.b,0)/S0.pl.length-S1.pl.reduce((s,x)=>s+x.b,0)/S1.pl.length)*0.25; L.hb-=d; S0.bonus-=d; S1.bonus+=d; L.oppHb+=d; refresh(S0); refresh(S1); }
  L.st=newState(S0,S1,{narr:true,derby,flip:!home});
- L.oppXI=S1.pl.map(x=>x.id); L.oppOn=L.oppXI.slice(); L.oppStr=E.clubStr(opp); L.oppTac=Object.assign({},S1.tac);
+ S1.cond0={}; S1.pl.forEach(x=>{ S1.cond0[x.id]=88+ri(0,6); S1.cond[x.id]=S1.cond0[x.id]; }); refresh(S1); L.oppXI=S1.pl.map(x=>x.id); L.oppOn=L.oppXI.slice(); L.oppStr=E.clubStr(opp); L.oppTac=Object.assign({},S1.tac);
  L.oppBench=G.clubs[opp].sq.filter(id=>!L.oppXI.includes(id)&&!(G.players[id].inj>0)).sort((a,b)=>G.players[b].o-G.players[a].o).slice(0,9); L.oppSubs=5;
  fx.sh=home?ev.str:L.oppStr; fx.sa=home?L.oppStr:ev.str;
  L.log.push({m:0,c:'info',t:`🏟️ ${E.teamName(fx.h)} vs ${E.teamName(fx.a)} · ${fx.lbl}${derby?` · 🔥 ${derby}`:''}`});
@@ -338,7 +338,7 @@ E.mgrMatchStart = function(){
  G.live=L; return L;
 };
 function oppAI(L){ const st=L.st, S=st.S[1]; const min=L.min;
- for(const x of S.pl) S.cond[x.id]=100-min*0.22*(0.8+S.pi*0.4);
+ for(const x of S.pl) S.cond[x.id]=Math.min(S.cond0[x.id]??90,90)-min*0.22*(0.8+S.pi*0.4);
  if(min>=65){ const own=st.g[1]-st.g[0]; S.tac.ment=own<0?(min>=80?'all':'of'):own===1&&min>=75?'def':'eq'; }
  if(L.oppSubs>0&&[60,70,78,85].includes(min)){ const tired=S.pl.filter(x=>x.pos!=='POR').sort((a,b)=>rateOf(st,a.id,a.pos,0)-rateOf(st,b.id,b.pos,0))[0];
   if(tired){ const g=GRP[tired.pos]; const inn=L.oppBench.find(id=>GRP[G.players[id].p]===g)||L.oppBench.find(id=>G.players[id].p!=='POR');

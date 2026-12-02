@@ -174,3 +174,5 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--bg3)}
 .fm-r b{min-width:26px;text-align:center;border-radius:5px;padding:0 4px}.a16{color:#fff;background:#1f9d55}.a13{color:#0b1f15;background:#8fd16a}.a9{color:#2b2210;background:#e9cf7a}.a1{color:#fff;background:#c4473b}
 
 .p2d,.b2d{transition:transform .55s ease,opacity .3s}.b2d{transition:transform .3s linear}
+.fcard.sm{width:132px}.fcard.sm .fc-f,.fcard.sm .fc-c{display:none}.fcard.sm .fc-s{gap:0 6px;padding:0 2px}.fcard.sm .fc-s div{white-space:nowrap}
+.fcard .fc-s div{white-space:nowrap}

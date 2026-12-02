@@ -1,5 +1,5 @@
 const fs=require('fs');
-const code=['nations.js','data_europa.js','data_otras.js','data_segundas.js','engine.js','engine_market.js','engine_team.js','engine_match.js'].map(f=>fs.readFileSync(__dirname+'/../'+f,'utf8')).join('\n');
+const code=['nations.js','data_europa.js','data_otras.js','data_segundas.js','engine.js','engine_market.js','engine_team.js','engine_match.js','engine_club.js'].map(f=>fs.readFileSync(__dirname+'/../'+f,'utf8')).join('\n');
 const {E,getG}=new Function(code+'\nreturn {E, getG:()=>G};')();
 const own = process.argv[2]==='own';
 E.newWorld(); let G=getG();

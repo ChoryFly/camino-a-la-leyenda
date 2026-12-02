@@ -501,7 +501,7 @@ E.mgrSeasonStart = function(first){
  else if(exp<=n/2) obj={t:'Terminar en la mitad superior',pos:Math.floor(n/2)}; else if(rel&&exp>n-rel-2) obj={t:'Evitar el descenso',pos:n-rel}; else obj={t:'Una temporada tranquila',pos:n-rel-1};
  m.obj=obj; m.conf=Math.max(m.conf,first?65:55); m.rec={w:0,d:0,l:0}; m.fin={season:0}; m.incBase=null; m.jobs=[]; G.me.mlog=[];
  const sq=E.sq(); sq.forEach(p=>{ initPl(p,false); p.o0=p.o; p.sm=0; p.yc=0; p.ban=0; p.ml=[]; });
- if(!first){ const youth=[]; for(let k=0;k<ri(2,3);k++){ const g=pick(['D','M','A']); const tgt={G:0,D:0,M:0,A:0}; const c=grpCount(club.sq); tgt.G=c.G; tgt.D=c.D; tgt.M=c.M; tgt.A=c.A; tgt[g]++; fillSquad(club,tgt,true); const id=club.sq[club.sq.length-1]; const p=G.players[id]; initPl(p,true); p.o=Math.min(p.pt,p.o+ri(3,7)); p.cy=3; p.ad=80; p.sr='Promesa'; youth.push(p.n+` (${p.p}, ${p.o})`); }
+ if(!first&&!E.academyOn){ const youth=[]; for(let k=0;k<ri(2,3);k++){ const g=pick(['D','M','A']); const tgt={G:0,D:0,M:0,A:0}; const c=grpCount(club.sq); tgt.G=c.G; tgt.D=c.D; tgt.M=c.M; tgt.A=c.A; tgt[g]++; fillSquad(club,tgt,true); const id=club.sq[club.sq.length-1]; const p=G.players[id]; initPl(p,true); p.o=Math.min(p.pt,p.o+ri(3,7)); p.cy=3; p.ad=80; p.sr='Promesa'; youth.push(p.n+` (${p.p}, ${p.o})`); }
   E.news(`🌱 Suben de la cantera: ${youth.join(', ')}`,true,'club'); E.autoRoles(); }
  const a=E.autoXI({}); if(!m.lu.locked){ m.lu.xi=a.xi; m.lu.subs=a.subs; } E.autoSetPieces();
 };

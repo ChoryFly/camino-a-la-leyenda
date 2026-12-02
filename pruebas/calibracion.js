@@ -1,5 +1,5 @@
 const fs=require('fs');global.window=global;global.localStorage={getItem(){},setItem(){}};
-let code='';for(const f of ['nations','data_europa','data_otras','data_segundas','engine','engine_market','engine_team','engine_match'])code+=fs.readFileSync(''+__dirname+'/../'+f+'.js','utf8')+'\n';
+let code='';for(const f of ['nations','data_europa','data_otras','data_segundas','engine','engine_market','engine_team','engine_match','engine_club'])code+=fs.readFileSync(''+__dirname+'/../'+f+'.js','utf8')+'\n';
 code+=`E.newWorld();
 const pairs=[];for(const l of Object.keys(G.leagues)){const c=G.leagues[l].clubs;for(let i=0;i<40;i++){const h=c[ri(0,c.length-1)],a=c[ri(0,c.length-1)];if(h!==a)pairs.push([h,a]);}}
 const T={n:0,g0:0,g1:0,w:0,d:0,l:0},S={};const bins={};const t0=Date.now();
