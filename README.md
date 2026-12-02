@@ -19,7 +19,8 @@ La partida y las fotos que cargues se guardan solo en tu navegador.
 | `engine_market.js` | Mercado de fichajes |
 | `engine_team.js` | Modo mánager: química, vestuario, plantilla, alineación |
 | `engine_match.js` | Motor de partido por posesiones |
-| `ui.js`, `ui_mgr.js` | Interfaz de cada modo |
+| `ui.js`, `ui_mgr.js` | Interfaz de cada modo (incluye la vista 2D del partido) |
+| `ui_card.js` | Carta de jugador estilo FIFA y atributos estilo mánager |
 | `photos.js` | Fotos locales de jugadores (no se suben) |
 | `roadmap.md` | Lista de mejoras pendientes y registro de cambios |
 

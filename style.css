@@ -155,3 +155,22 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--bg3)}
 .msb{height:6px;border-radius:4px;background:var(--bad,#d0453b);overflow:hidden;margin-bottom:6px}.msb i{display:block;height:100%;background:var(--acc)}
 .msr{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:2px 0}.msr span{color:var(--mut);font-size:12px}
 .mst td{padding:4px 8px}
+
+/* carta de jugador estilo FIFA */
+.fcard{--c1:#e9cf7a;--c2:#b8913a;--ink:#2b2210;position:relative;width:170px;min-height:240px;padding:12px 12px 10px;border-radius:16px 16px 22px 22px;background:linear-gradient(160deg,var(--c1),var(--c2));color:var(--ink);box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.35);flex:none;font-family:"Barlow Condensed",sans-serif}
+.fcard.plata{--c1:#e4e7ea;--c2:#9aa3ab;--ink:#20262b}.fcard.bronce{--c1:#e2b48a;--c2:#9a6a43;--ink:#2a1b10}
+.fcard.esp{--c1:#1d2b64;--c2:#0b0f2e;--ink:#f6e7a9;box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 0 0 2px #e9cf7a}
+.fc-top{position:absolute;left:12px;top:10px;display:grid;gap:2px;justify-items:center;z-index:2}
+.fc-o{font-size:38px;font-weight:700;line-height:.9}.fc-p{font-size:16px;font-weight:700}.fc-f{font-size:18px}
+.fc-c{font:700 10px/1 Inter,sans-serif;padding:3px 4px;border-radius:5px;margin-top:2px}
+.fc-ph{width:110px;height:110px;margin:4px 0 0 auto;overflow:hidden;border-radius:12px;display:grid;place-items:center}.fc-ph img{width:100%;height:100%;object-fit:cover}.fc-ph svg{width:100%;height:100%}
+.fc-n{text-align:center;font-size:21px;font-weight:700;text-transform:uppercase;border-bottom:1px solid currentColor;margin:4px 6px 6px;padding-bottom:2px;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-s{display:grid;grid-template-columns:1fr 1fr;gap:1px 10px;font-size:15px;padding:0 6px}.fc-s b{font-size:17px}
+.fcard.sm{width:120px;min-height:170px;padding:8px}.fcard.sm .fc-o{font-size:28px}.fcard.sm .fc-ph{width:72px;height:72px}.fcard.sm .fc-n{font-size:15px}.fcard.sm .fc-s{font-size:12px}.fcard.sm .fc-s b{font-size:13px}
+/* atributos estilo mánager */
+.fm-prof{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:10px 0}.fm-radar{width:240px;max-width:100%;color:var(--mut)}
+.fm-attrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:6px}.fm-attrs h4{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.fm-r{display:flex;justify-content:space-between;padding:3px 6px;border-radius:6px;font-size:14px}.fm-r:nth-child(odd){background:var(--bg3)}
+.fm-r b{min-width:26px;text-align:center;border-radius:5px;padding:0 4px}.a16{color:#fff;background:#1f9d55}.a13{color:#0b1f15;background:#8fd16a}.a9{color:#2b2210;background:#e9cf7a}.a1{color:#fff;background:#c4473b}
+
+.p2d,.b2d{transition:transform .55s ease,opacity .3s}.b2d{transition:transform .3s linear}

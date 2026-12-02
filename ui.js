@@ -489,7 +489,8 @@ const ACT = {
   ${inj.length?`<p class="small bad" style="margin:8px 0 0">Lesionados: ${inj.map(p=>esc(p.n)+' ('+p.inj+' sem.)').join(', ')}</p>`:''}
   <div style="margin-top:12px">${squadTable(c.id)}</div><div class="row" style="margin-top:12px"><button class="btn" data-act="closeM">Cerrar</button></div>`, true); },
  player(d){ const p=G.players[+d.p]; if(!p) return; const c=p.c&&G.clubs[p.c];
-  modal(`<div class="row">${window.FOTOS?FOTOS.html(p,96,"border-radius:14px"):""}<div class="cond" style="font-size:54px;font-weight:700;color:var(--acc)">${p.o}</div><div><h2 style="margin:0">${E.flag(p.nt)} ${esc(p.n)}</h2><span class="mut">${POSNAME[p.p]} · ${p.a} años · ${esc(E.nat(p.nt)[0])}</span></div></div>
+  modal(`<div class="row"><div><h2 style="margin:0">${E.flag(p.nt)} ${esc(p.n)}</h2><span class="mut">${POSNAME[p.p]} · ${p.a} años · ${esc(E.nat(p.nt)[0])}</span></div></div>
+  ${window.CARD?CARD.profile(p):""}
   <div class="kpi" style="margin-top:14px"><div><b>${c?esc(c.sh):'Libre'}</b><span>${c?esc(c.n):''}</span></div><div><b>${E.money(E.value(p.o,p.a,p.pt))}</b><span>Valor</span></div><div><b>${p.s.ap}</b><span>Partidos</span></div><div><b>${p.s.g}</b><span>Goles</span></div><div><b>${p.s.a}</b><span>Asistencias</span></div></div>
   <p class="small mut">${p.rl?'Jugador real (valoración estimada).':'Jugador generado por el juego.'}</p><div class="row"><button class="btn" data-act="closeM">Cerrar</button>${window.FOTOS?`<button class="btn ghost" data-act="fotoSet" data-p="${p.id}">${FOTOS.has(p)?'Cambiar foto':'Poner foto'}</button>${FOTOS.has(p)?`<button class="btn ghost" data-act="fotoDel" data-p="${p.id}">Quitar foto</button>`:''}`:''}</div>`); },
  fotoSet(d){ const p=G.players[+d.p]; FOTOS.pickFor(p,ok=>{ if(!ok) return toast('No se pudo leer esa imagen.'); render(); if(G.mode==='mgr'&&window.MGR&&MGR.plModal) MGR.plModal(p.id,'Foto guardada en este computador.'); else ACT.player({p:p.id}); }); },

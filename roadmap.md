@@ -28,6 +28,7 @@ y anota el cambio en el registro de abajo. Si termina la lista, agrega nuevas me
 - [ ] Pulido para celular: menús, tablas y la cancha de alineación en pantallas chicas.
 
 ## Hechas
+- [x] Estilo FIFA/FM: carta de jugador (oro, plata, bronce y especial), radar de atributos, atributos 1–20 técnicos, mentales y físicos, y vista 2D del partido en vivo.
 - [x] Selecciones con el motor por posesiones (los clubes y las selecciones usan el mismo motor).
 - [x] Mapa de remates y gráfico de xG minuto a minuto en el resumen del partido.
 - [x] v1 Modo jugador · v2 Mundo vivo · v3 Mercado profesional · v4 Modo mánager: Mi equipo · Fotos locales · Motor de partido por posesiones.
@@ -35,3 +36,4 @@ y anota el cambio en el registro de abajo. Si termina la lista, agrega nuevas me
 ## Registro de cambios
 - 2026-11-28 · Motor de partido por posesiones (ocasiones, xG, portero, presión, transiciones, juego aéreo, balón parado, errores, estilos).
 - 2026-12-02 · Partidos de selecciones con el motor por posesiones (también en el modo jugador). Mapa de remates y xG acumulado en el resumen del partido del mánager.
+- 2026-12-02 · Estilo FIFA/FM: cartas de jugador, atributos 1–20, radar, vista 2D del partido en vivo con los 22 jugadores, cabecera con los colores del club. El proyecto pasa a GitHub (ChoryFly/camino-a-la-leyenda).

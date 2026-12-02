@@ -58,6 +58,19 @@ E.aiTac = function(cid){
  return {play,press,ment:'eq'};
 };
 E.PLAY=PLAY;
+// atributos visibles de un jugador (los mismos que usa el motor)
+E.attrsOf=function(p){ const a=attrs(p,p.p,p.o); const r={}; for(const k in a) r[k]=Math.round(clamp(a[k],15,99)); return r; };
+E.cardStats=function(p){ const a=E.attrsOf(p); const c=v=>Math.round(clamp(v,20,99));
+ if(p.p==='POR') return [['EST',c(a.por+2)],['PAR',c(a.por)],['SAQ',c(a.pas+8)],['REF',c(a.por+3)],['VEL',c(a.vel+5)],['COL',c(a.por-2)]];
+ return [['RIT',c(a.vel)],['TIR',c(a.fin*.8+a.com*.2)],['PAS',c(a.pas*.6+a.vis*.4)],['REG',c(a.reg*.7+a.com*.3)],['DEF',c(a.def*.6+a.pos*.4)],['FÍS',c(a.fis*.7+a.cab*.3)]]; };
+// atributos 1–20 estilo mánager
+E.fmAttrs=function(p){ const a=E.attrsOf(p), t=E.traits(p); const v=x=>Math.round(clamp((x-18)/3.9,1,20)); const tv=x=>Math.round(clamp(x/5,1,20));
+ const tec=p.p==='POR'?[['Estirada',a.por+2],['Reflejos',a.por+3],['Mano a mano',a.por],['Juego aéreo',a.por-3+a.cab*.1],['Saque',a.pas+8],['Juego con el pie',a.pas+4]]
+  :[['Definición',a.fin],['Remate de cabeza',a.cab],['Pase',a.pas],['Regate',a.reg],['Entradas',a.def],['Marcaje',a.def*.5+a.pos*.5],['Centros',a.pas*.6+a.vel*.4],['Técnica',a.reg*.5+a.pas*.5]];
+ return {Técnicos:tec.map(([k,x])=>[k,v(x)]),
+  Mentales:[['Visión',v(a.vis)],['Compostura',v(a.com)],['Colocación',v(a.pos)],['Liderazgo',tv(t.lid)],['Determinación',tv(t.pro*.6+t.amb*.4)],['Agresividad',tv(t.tmp)],['Trabajo en equipo',tv(t.loy*.5+t.pro*.5)]],
+  Físicos:[['Velocidad',v(a.vel)],['Aceleración',v(a.vel+2)],['Fuerza',v(a.fis)],['Resistencia',v(a.fis+3)],['Salto',v(a.cab+2)],['Agilidad',v(a.reg*.5+a.vel*.5)]]}; };
+
 
 // ---------- construcción de un equipo ----------
 function attrs(p,pos,base){ const o=AOFF[p.p]||AOFF.MC, a={}; ATT.forEach((k,i)=>{ a[k]=base+o[k]+(E.tr(p,300+i)-50)/7; }); if(p.p!=='POR'&&pos==='POR') a.por=base-30; return a; }
@@ -82,7 +95,7 @@ const byId=(S,id)=>S.pl.find(x=>x.id===id);
 // ---------- estado del partido ----------
 function newState(S0,S1,opt){
  const mk=()=>({poss:0,sh:0,sot:0,xg:0,big:0,cor:0,fk:0,fou:0,yc:0,rc:0,off:0,sav:0,tk:0,aer:0,aerT:0,pa:0,pc:0,err:0,cnt:0,prs:0});
- return {flip:!!opt.flip,S:[S0,S1],t:0,g:[0,0],st:[mk(),mk()],ev:[],ball:{s:R()<.5?0:1,z:0,type:'ko'},narr:!!opt.narr,derby:!!opt.derby,pp:{},sc:[[],[]],cards:{},reds:[],ps:{},shots:[]};
+ return {flip:!!opt.flip,S:[S0,S1],t:0,g:[0,0],st:[mk(),mk()],ev:[],ball:{s:R()<.5?0:1,z:0,type:'ko'},narr:!!opt.narr,derby:!!opt.derby,pp:{},sc:[[],[]],cards:{},reds:[],ps:{},shots:[],tr:[],pd:0};
 }
 function ps(st,id){ return st.ps[id]||(st.ps[id]={sh:0,sot:0,g:0,a:0,kp:0,tk:0,aer:0,drb:0,err:0,sav:0,fou:0,xg:0}); }
 function say(st,s,k,t,ex){ if(st.narr) st.ev.push(Object.assign({m:Math.min(90,Math.floor(st.t/60)+1),s,k,t},ex||{})); }
@@ -103,8 +116,9 @@ function sendOff(st,d,x,why){ const D=st.S[d]; st.st[d].rc++; st.reds.push(x.id)
 
 // ---------- remate ----------
 const SPOT={one:[[6,14],[35,65]],head:[[4,13],[33,67]],open:[[8,17],[28,72]],reb:[[3,9],[38,62]],err:[[6,14],[32,68]],long:[[19,30],[22,78]],pen:[[11,11],[50,50]],fkd:[[17,26],[25,75]]};
+function trk(st,s,z,k,ex){ if(st.narr) st.tr.push(Object.assign({t:st.t+st.pd,s,z,k},ex||{})); }
 function logShot(st,a,shooter,xg,kind,res){ const sp=SPOT[kind]||SPOT.open; st.shots.push({s:a,m:Math.min(90,Math.floor(st.t/60)+1),xg:Math.round(xg*100)/100,k:kind,r:res,id:shooter.id,
- d:Math.round(sp[0][0]+R()*(sp[0][1]-sp[0][0])),w:Math.round(sp[1][0]+R()*(sp[1][1]-sp[1][0]))}); }
+ d:Math.round(sp[0][0]+R()*(sp[0][1]-sp[0][0])),w:Math.round(sp[1][0]+R()*(sp[1][1]-sp[1][0]))}); const L=st.shots[st.shots.length-1]; st.pd+=4; trk(st,a,3,'shot',{r:res,d:L.d,w:L.w,id:shooter.id}); }
 function shoot(st,a,shooter,xg,kind,creator,txt){
  const A=st.S[a], b=1-a, B=st.S[b], sA=st.st[a], sB=st.st[b];
  if(!shooter) return 'lost';
@@ -135,10 +149,10 @@ function shoot(st,a,shooter,xg,kind,creator,txt){
 // ---------- balón parado ----------
 function setPiece(st,a,kind){ // kind: corner | fk | pen
  const A=st.S[a], b=1-a, B=st.S[b]; const sA=st.st[a];
- if(kind==='pen'){ const tk=(A.pk&&byId(A,A.pk))||pickPl(A,x=>P2(x.a.fin)*P2(x.a.com)); say(st,a,'pen',`❗ ¡Penal para ${A.name}!`); return shoot(st,a,tk,0.76,'pen',null,`${nm(tk.id)} lanza el penal`); }
+ if(kind==='pen'){ trk(st,a,2,'pen'); const tk=(A.pk&&byId(A,A.pk))||pickPl(A,x=>P2(x.a.fin)*P2(x.a.com)); say(st,a,'pen',`❗ ¡Penal para ${A.name}!`); return shoot(st,a,tk,0.76,'pen',null,`${nm(tk.id)} lanza el penal`); }
  const tk=(kind==='fk'?(A.fk&&byId(A,A.fk)):(A.ck&&byId(A,A.ck)))||pickPl(A,x=>P2(x.a.pas)*(x.pos==='POR'?0:1));
  if(kind==='fk'&&R()<0.4){ sA.fk++; return shoot(st,a,tk,0.05+(tk.a.fin+tk.a.pas-140)/700,'fkd',null,`${nm(tk.id)} saca el tiro libre directo`); }
- if(kind==='corner') sA.cor++; else sA.fk++;
+ if(kind==='corner') sA.cor++; else sA.fk++; trk(st,a,2,kind==='corner'?'cor':'fk');
  // centro al área: duelo aéreo
  if(B.ag.gk>66&&R()<0.06*(B.ag.gk-60)/15){ return 'held'; }
  const hd=pickPl(A,x=>Math.pow(Math.max(20,x.a.cab)/70,6)*(x.pos==='POR'?0:1)*(x.id===tk.id?0:1));
@@ -157,7 +171,7 @@ function possession(st){
  let z=st.ball.z, type=st.ball.type; let dur=0; const P=A.P, PB=B.P;
  const pace=P.pat; let res=null, next={s:b,z:0,type:'n'};
  const counter=type==='counter'||type==='press';
- if(counter) sA.cnt++;
+ if(counter) sA.cnt++; st.pd=0; trk(st,a,z,counter?'ctr':'start');
  const lost=(zz,tt)=>{ next={s:b,z:zz,type:tt||'n'}; };
  const tackle=(zone)=>{ const w=zone===2?'dfn':zone===1?'blk':'prs'; const x=pickPl(B,y=>(LW[w][y.pos]||0.05)*P2(MET[w](y.a))); if(R()<0.45) ps(st,x.id).tk++; sB.tk++; return x; };
  const tryFoul=(zone,mult)=>{ if(R()<(zone===0?0.09*(0.4+B.pi):zone===1?0.2:0.15)*(mult||1)*(st.derby?1.2:1)){ const x=tackle(zone); const r=foul(st,b,x,counter&&zone>=1&&R()<0.35); return r; } return null; };
@@ -177,7 +191,7 @@ function possession(st){
     else { if(B.pi>=1&&R()<0.4){ sB.prs++; lost(2,'press'); if(st.narr&&R()<0.5) say(st,b,'info',`🏃 Presión alta de ${B.name}: ${nm(x.id)} roba arriba.`); } else lost(1); return fin(); } } }
  }
  // medio campo
- if(z===1){ const pas=Math.round(3*pace); dur+=9*pace; sA.pa+=pas;
+ if(z===1){ st.pd=dur; trk(st,a,1,'m'); const pas=Math.round(3*pace); dur+=9*pace; sA.pa+=pas;
   const ok=lg(0.1+(A.ag.prg-B.ag.blk-dB)/K+sAdj*0.4-(B.tac.play==='bloque'?0.2:0)-(A.tac.play==='bloque'&&!counter?0.3:0)+(counter?1.1:0)+(type==='broke'?0.45:0));
   if(R()<ok){ sA.pc+=pas; z=2; }
   else { sA.pc+=pas-1; const f=tryFoul(1); if(f){ dur+=15; }
@@ -186,7 +200,7 @@ function possession(st){
  if(z===1){ // falta en medio campo: una segunda oportunidad
   const ok=lg(0.2+(A.ag.prg-B.ag.blk-dB)/K+sAdj*0.4); dur+=8; if(R()<ok) z=2; else { tackle(1); lost(0); return fin(); } }
  // último tercio
- if(z===2){ dur+=7; sA.pa+=2;
+ if(z===2){ st.pd=dur; trk(st,a,2,'m'); dur+=7; sA.pa+=2;
   const f=R()<0.07*(st.derby?1.2:1);
   if(f){ const x=tackle(2); const inBox=R()<0.2; const r=foul(st,b,x,false); dur+=20;
    res=setPiece(st,a,inBox?'pen':'fk'); afterShot(st,a,res); return dur; }
@@ -340,7 +354,7 @@ E.mgrTick = function(L){
  if(S0.bonus!==L.hb+L.talk){ S0.bonus=L.hb+L.talk; ch=true; }
  if(ch||L.min%5===0){ const base=userBase(L); S0.pl.forEach(x=>x.b=base(x.id,x.pos)); refresh(S0); refresh(st.S[1]); }
  const os=oppAI(L); if(os){ out.push(os); refresh(st.S[1]); }
- runTo(st,L.min*60);
+ runTo(st,L.min*60); L.trNew=st.tr.slice(L.tri||0); L.tri=st.tr.length;
  for(;L.evi<st.ev.length;L.evi++){ const e=st.ev[L.evi]; const mine=e.s===0;
   let c=e.k==='goal'?(mine?'goal':'goalc'):(e.k==='red'?(mine?'goalc':'info'):(e.k==='err'&&mine?'goalc':'flav'));
   out.push({m:Math.min(e.m,L.min),c,t:e.t});

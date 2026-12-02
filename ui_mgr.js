@@ -40,7 +40,7 @@ function render(){
  const v=views[U.view]?U.view:'home'; const inbox=m.inbox.filter(o=>o.st==='open').length;
  const pend=G.cur&&G.cur.user&&!G.cur.user.done;
  H.app.innerHTML=`<div class="shell"><aside class="side"><div class="brand">Camino a la Leyenda<small>Mánager · ${E.seasonLabel()}</small></div>${MV.map(([k,l])=>`<button class="nav${v===k?' on':''}" data-act="view" data-v="${k}">${l}${k==='market'&&inbox?` <span class="pill gold">${inbox}</span>`:''}</button>`).join('')}</aside>
- <div class="main"><div class="top"><div class="who">${badge(c.id,true)}<div><div class="cond" style="font-size:22px;font-weight:700;line-height:1.1">${esc(c.n)}</div><div class="small mut">${esc(m.name)} ${E.flag(m.nat)} · ${esc(lg.n)} · ${pos}º · Directiva ${Math.round(m.conf)}%</div></div></div>
+ <div class="main"><div class="top" style="background:linear-gradient(90deg,${c.c1||'#1f6feb'}2e,transparent 55%);border-bottom:3px solid ${c.c1||'#1f6feb'}"><div class="who">${badge(c.id,true)}<div><div class="cond" style="font-size:22px;font-weight:700;line-height:1.1">${esc(c.n)}</div><div class="small mut">${esc(m.name)} ${E.flag(m.nat)} · ${esc(lg.n)} · ${pos}º · Directiva ${Math.round(m.conf)}%</div></div></div>
  <div class="next"><div class="small"><span class="mut">${esc(E.fmtDate(s&&s.d))} ·</span> <b>${esc(E.slotDesc(s))}</b></div>${wi.isOpen?`<span class="pill acc">Mercado abierto · ${wi.weeks===0?'cierra hoy':'cierra en '+wi.weeks+' sem.'}</span>`:''}
  <button class="btn pri" data-act="cont">${pend?'Jugar partido ▶':'Continuar ▶'}</button><button class="btn sm" data-act="auto" title="Simula tus próximos 5 partidos con el asistente">Simular 5</button></div></div>
  <div class="content">${pend&&v==='lineup'?`<div class="panel" style="margin-bottom:12px;border-color:var(--acc2)"><b>Partido pendiente:</b> ${esc(G.cur.user.lbl)}. Ajusta el once y pulsa <b>Jugar partido</b>.</div>`:''}${views[v]()}</div></div></div>`;
@@ -79,8 +79,9 @@ function plModal(pid, msg){
  const p=G.players[pid]; if(!p) return; const mine=p.c===M().club; const t=E.traits(p); const rels=mine?E.relsOfPlayer(p.id):[];
  const fits=POS.map(k=>[k,E.posFit(p,k)]).filter(x=>x[1]!=='out');
  const club=G.clubs[p.c];
- let html=`<div class="row">${window.FOTOS?FOTOS.html(p,96,"border-radius:14px"):""}<div class="cond" style="font-size:54px;font-weight:700;color:var(--acc)">${p.o}</div><div><h2 style="margin:0">${E.flag(p.nt)} ${esc(p.n)}</h2><span class="mut">${POSNAME[p.p]} · ${p.a} años · ${esc(club?club.n:'Libre')} · Potencial ${potTxt(p)}</span><div style="margin-top:4px">${mine?statusPills(p):''}</div></div></div>
+ let html=`<div class="row"><div><h2 style="margin:0">${E.flag(p.nt)} ${esc(p.n)}</h2><span class="mut">${POSNAME[p.p]} · ${p.a} años · ${esc(club?club.n:'Libre')} · Potencial ${potTxt(p)}</span><div style="margin-top:4px">${mine?statusPills(p):''}</div></div></div>
  ${msg?`<p class="gold" style="font-weight:700">${esc(msg)}</p>`:''}
+ ${window.CARD?CARD.profile(p):''}
  <div class="grid g2" style="margin-top:12px"><div><h3>Posiciones</h3>${fits.map(([k,f])=>`<span class="pill" style="background:${FITCOL[f]};color:#fff;margin:2px">${k} · ${E.FITNAME[f]}</span>`).join(' ')}
  <h3 style="margin-top:12px">Personalidad</h3>${[['Liderazgo',t.lid],['Temperamento',t.tmp],['Profesionalidad',t.pro],['Ambición',t.amb],['Lealtad',t.loy]].map(([l,v])=>`<div class="small">${l}</div>${pct(v)}`).join('')}</div>
  <div>${mine?`<h3>Estado</h3><div class="kpi"><div><b class="${morCol(p.mor??60)}">${Math.round(p.mor??60)}</b><span>Moral</span></div><div><b>${Math.round(p.ft??100)}%</b><span>Físico</span></div><div><b>${Math.round(p.ad??100)}%</b><span>Adaptación</span></div><div><b>${fmA(p)}</b><span>Forma</span></div><div><b>${share(p)==null?'–':Math.round(share(p)*100)+'%'}</b><span>Minutos recientes</span></div><div><b>${E.money(p.wg||0)}</b><span>Sueldo/sem · ${p.cy} temp.</span></div></div>
@@ -263,19 +264,56 @@ function liveUI(){
  $('#lsty').innerHTML=Object.entries(E.STYLES).map(([k,v])=>`<button class="btn sm${L.style===k?' on':''}" data-act="lmSty" data-k="${k}"${L.done?' disabled':''}>${v[0]}</button>`).join('');
 }
 function feed(lines){ const fd=$('#lfeed'); if(!fd) return; for(const l of lines){ const p=document.createElement('p'); p.className=l.c; p.innerHTML=`<b>${l.m}'</b>`; p.appendChild(document.createTextNode(l.t)); fd.appendChild(p); } fd.scrollTop=fd.scrollHeight; }
+// ---------- vista 2D del partido ----------
+const POSXY={POR:[[50,92]],DFC:[[38,77],[62,77],[50,79]],LD:[[86,70]],LI:[[14,70]],MCD:[[50,60],[38,61],[62,61]],MC:[[36,48],[64,48],[50,50]],MCO:[[50,35],[33,36],[67,36]],ED:[[84,26]],EI:[[16,26]],DC:[[42,15],[58,15],[50,13]]};
+const PW=1050, PH=680; const V2={timers:[],bx:50,by:50,s:0,z:1};
+function colsOf(cid,alt){ const c=G.clubs[cid]; const p=c&&c.c1?[c.c1,c.c2||'#ffffff']:['#1f6feb','#ffffff']; return alt?['#f4f4f4','#222']:p; }
+function pitch2d(L){ const me=M().club; const mc=colsOf(me), oc0=colsOf(L.opp); const oc=oc0[0].toLowerCase()===mc[0].toLowerCase()?colsOf(L.opp,true):oc0;
+ const ln='stroke="rgba(255,255,255,.6)" stroke-width="3" fill="none"';
+ const dots=(pre,c,n)=>Array.from({length:11},(_,i)=>`<g id="${pre}${i}" class="p2d"><circle r="21" fill="${c[0]}" stroke="${c[1]}" stroke-width="3.5"/><text text-anchor="middle" dy="6" font-size="18" font-weight="700" fill="${c[1]}">${i+1}</text></g>`).join('');
+ return `<svg viewBox="0 0 ${PW} ${PH}" id="l2d" role="img" aria-label="Vista 2D del partido" style="width:100%;height:auto;border-radius:12px;background:repeating-linear-gradient(90deg,var(--turf) 0 9.09%,var(--turf2) 9.09% 18.18%)">
+ <rect x="6" y="6" width="${PW-12}" height="${PH-12}" ${ln}/><line x1="${PW/2}" y1="6" x2="${PW/2}" y2="${PH-6}" ${ln}/><circle cx="${PW/2}" cy="${PH/2}" r="75" ${ln}/>
+ <rect x="6" y="${PH*.21}" width="${PW*.157}" height="${PH*.58}" ${ln}/><rect x="${PW-6-PW*.157}" y="${PH*.21}" width="${PW*.157}" height="${PH*.58}" ${ln}/>
+ <rect x="6" y="${PH*.37}" width="${PW*.052}" height="${PH*.26}" ${ln}/><rect x="${PW-6-PW*.052}" y="${PH*.37}" width="${PW*.052}" height="${PH*.26}" ${ln}/>
+ <rect x="0" y="${PH*.44}" width="6" height="${PH*.12}" fill="#fff"/><rect x="${PW-6}" y="${PH*.44}" width="6" height="${PH*.12}" fill="#fff"/>
+ ${dots('u',mc)}${dots('o',oc)}<g id="bl" class="b2d"><circle r="9" fill="#fff" stroke="#111" stroke-width="2"/></g>
+ <text id="gl2d" x="${PW/2}" y="${PH/2+20}" text-anchor="middle" font-size="90" font-weight="800" fill="#fff" stroke="#000" stroke-width="3" opacity="0" style="font-family:'Barlow Condensed',sans-serif;transition:opacity .3s">¡GOL!</text></svg>`; }
+function oppSlots(S){ const cnt={}; return S.pl.map(x=>{ const l=POSXY[x.pos]||[[50,50]]; const k=cnt[x.pos]=(cnt[x.pos]||0)+1; const b=l[(k-1)%l.length]; return [b[1], 100-b[0]+(k>l.length?8:0)]; }); }
+function place2d(){ const L=G.live; if(!L||!$('#l2d')) return; const f=E.FORMS[M().tac.form]; const {bx,by,s,z}=V2;
+ const fwd=[-4,4,12,17][z]||0, back=[-8,0,8,12][z]||0;
+ const put=(el,X,Y,gk)=>{ X+=(bx-X)*(gk?0.04:0.12); Y+=(by-Y)*(gk?0.05:0.15); X=clamp(X,2,98); Y=clamp(Y,3,97); el.style.transform=`translate(${X*PW/100}px,${Y*PH/100}px)`; el.style.opacity=1; };
+ for(let i=0;i<11;i++){ const el=$('#u'+i); if(!el) continue; if(L.on[i]==null){ el.style.opacity=0; continue; } const gk=f[i][0]==='POR'; const d=(s===0?fwd:-back)*(gk?0.2:1); put(el,100-f[i][2]+d,f[i][1],gk); }
+ const S1=L.st.S[1], os=oppSlots(S1);
+ for(let i=0;i<11;i++){ const el=$('#o'+i); if(!el) continue; const x=S1.pl[i]; if(!x){ el.style.opacity=0; continue; } const gk=x.pos==='POR'; const d=(s===1?fwd:-back)*(gk?0.2:1); put(el,os[i][0]-d,os[i][1],gk); }
+ $('#bl').style.transform=`translate(${clamp(bx,0.5,99.5)*PW/100}px,${clamp(by,1,99)*PH/100}px)`; }
+function step2d(e){ const L=G.live; if(!L) return; const mine=e.s===0; const dir=x=>mine?x:100-x;
+ V2.s=e.s; V2.z=Math.min(3,e.z);
+ if(e.k==='shot'){ V2.bx=dir(100-e.d); V2.by=e.w; place2d();
+  V2.timers.push(setTimeout(()=>{ const gy=e.r==='goal'?47+Math.random()*6:e.r==='save'?44+Math.random()*12:e.r==='post'?44:(e.w<50?32:68);
+   V2.bx=dir(e.r==='goal'?100.4:e.r==='miss'?101:98.5); V2.by=gy; place2d();
+   if(e.r==='goal'){ const g=$('#gl2d'); if(g){ g.textContent=mine?'¡GOL!':'Gol rival'; g.style.opacity=1; V2.timers.push(setTimeout(()=>g.style.opacity=0,1400)); } } },260)); return; }
+ if(e.k==='cor'){ V2.bx=dir(99.5); V2.by=Math.random()<.5?1.5:98.5; V2.z=3; }
+ else if(e.k==='fk'){ V2.bx=dir(76); V2.by=25+Math.random()*50; }
+ else if(e.k==='pen'){ V2.bx=dir(89); V2.by=50; V2.z=3; }
+ else { V2.bx=dir([18,46,74][Math.min(2,e.z)]+Math.random()*8-4); V2.by=V2.by*0.45+(12+Math.random()*76)*0.55; }
+ place2d(); }
+function anim2d(span){ const L=G.live; V2.timers.forEach(clearTimeout); V2.timers=[]; if(!L||!U.v2d||!$('#l2d')) return; const es=L.trNew||[];
+ if(!es.length){ V2.by+=Math.random()*6-3; place2d(); return; }
+ es.forEach((e,i)=>V2.timers.push(setTimeout(()=>step2d(e),span*i/es.length))); }
 function startLiveM(){
  closeModal(); const L=E.mgrMatchStart(); const fx=L.fx;
  modal(`<p class="small mut" style="margin:0 0 8px">${esc(fx.lbl)}${L.derby?' · '+esc(L.derby):''}</p><div class="board"><div class="t">${badge(fx.h)}${esc(E.teamName(fx.h))}</div><div><div class="sc" id="lsc">0 - 0</div><div class="mn" id="lmin">0'</div></div><div class="t r">${esc(E.teamName(fx.a))}${badge(fx.a)}</div></div>
- <div class="grid" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);margin-top:12px" id="lmg"><div><div class="feed" id="lfeed" aria-live="polite"></div><div id="lmsg"></div></div><div><div id="lstats" class="mstats"></div><b class="small">En cancha · condición · nota</b><div id="lon"></div><div id="lsubs" style="margin-top:8px"></div><div class="tabs" id="lsty" style="margin-top:8px"></div><div class="row" style="gap:6px;margin-top:6px"><select id="lply" data-chg="lplay" style="min-height:36px;font-size:13px;max-width:48%" aria-label="Estilo de juego">${Object.entries(E.PLAY).map(([k,v])=>`<option value="${k}"${k===L.play?' selected':''}>${v[0]}</option>`).join('')}</select><select id="lprs" data-chg="lpress" style="min-height:36px;font-size:13px;max-width:48%" aria-label="Presión">${Object.entries(E.PRESS).map(([k,v])=>`<option value="${k}"${k===L.press?' selected':''}>${v[0]}</option>`).join('')}</select></div></div></div>
- <div class="row" style="margin-top:10px" id="lctl"><button class="btn sm" data-act="lmSpeed">Velocidad ×<span id="lsx">${U.mult||1}</span></button><button class="btn sm" data-act="lmPause" id="lpb">Pausa</button><button class="btn sm ghost" data-act="lmRest">Simular el resto</button></div><style>@media(max-width:700px){#lmg{grid-template-columns:1fr!important}}</style>`, true);
- feed(L.log); liveUI(); runM();
+ <div class="grid" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);margin-top:12px" id="lmg"><div><div id="l2dw"${U.v2d?'':' hidden'}>${pitch2d(L)}</div><div class="feed" id="lfeed" aria-live="polite" style="${U.v2d?'height:170px;margin-top:8px':''}"></div><div id="lmsg"></div></div><div><div id="lstats" class="mstats"></div><b class="small">En cancha · condición · nota</b><div id="lon"></div><div id="lsubs" style="margin-top:8px"></div><div class="tabs" id="lsty" style="margin-top:8px"></div><div class="row" style="gap:6px;margin-top:6px"><select id="lply" data-chg="lplay" style="min-height:36px;font-size:13px;max-width:48%" aria-label="Estilo de juego">${Object.entries(E.PLAY).map(([k,v])=>`<option value="${k}"${k===L.play?' selected':''}>${v[0]}</option>`).join('')}</select><select id="lprs" data-chg="lpress" style="min-height:36px;font-size:13px;max-width:48%" aria-label="Presión">${Object.entries(E.PRESS).map(([k,v])=>`<option value="${k}"${k===L.press?' selected':''}>${v[0]}</option>`).join('')}</select></div></div></div>
+ <div class="row" style="margin-top:10px" id="lctl"><button class="btn sm" data-act="lm2d" id="l2db">Vista 2D: ${U.v2d?'sí':'no'}</button><button class="btn sm" data-act="lmSpeed">Velocidad ×<span id="lsx">${U.mult||1}</span></button><button class="btn sm" data-act="lmPause" id="lpb">Pausa</button><button class="btn sm ghost" data-act="lmRest">Simular el resto</button></div><style>@media(max-width:700px){#lmg{grid-template-columns:1fr!important}}</style>`, true);
+ feed(L.log); liveUI(); V2.bx=50; V2.by=50; V2.s=0; V2.z=1; place2d(); runM();
 }
+function tickMs(){ return U.v2d?Math.max(120,900/(U.mult||1)):Math.max(8,(G.opts.speed||110)/(U.mult||1)); }
 function runM(){ clearInterval(U.timer); U.timer=setInterval(()=>{ const L=G.live; if(!L){ clearInterval(U.timer); return; }
- const out=E.mgrTick(L); feed(out); liveUI();
+ const out=E.mgrTick(L); feed(out); liveUI(); anim2d(tickMs());
  if(out.some(l=>l.ht)){ clearInterval(U.timer); $('#lmsg').innerHTML=`<div class="chance"><b>Descanso.</b> ¿Qué les dices en el vestuario?<div class="opts"><button class="btn" data-act="lmTalk" data-k="motivar">Motivar</button><button class="btn" data-act="lmTalk" data-k="exigir">Exigir más</button><button class="btn" data-act="lmTalk" data-k="calma">Transmitir calma</button></div></div>`; return; }
  if(L.pend){ clearInterval(U.timer); $('#lmsg').innerHTML=`<div class="chance"><b>¡Lesión!</b> Elige el cambio en el panel o sigue con uno menos.<div class="opts"><button class="btn" data-act="lmInjAuto">Que el asistente elija el cambio</button><button class="btn ghost" data-act="lmInj10">Seguir con uno menos</button></div></div>`; return; }
  if(L.done){ clearInterval(U.timer); $('#lctl').innerHTML='<button class="btn pri" data-act="lmEnd">Ver resumen</button>'; }
- }, Math.max(8,(G.opts.speed||110)/(U.mult||1))); }
+ }, tickMs()); }
 function openReport(r){
  const fx=r.fx; const [sh,sa]=r.home?[r.gf,r.ga]:[r.ga,r.gf]; const won=r.gf>r.ga, lost=r.gf<r.ga;
  const pl=Object.keys(r.rating).map(Number).sort((a,b)=>r.rating[b]-r.rating[a]);
@@ -360,10 +398,11 @@ Object.assign(ACT,{
  lmSty(d){ G.live.style=d.k; feed([{m:G.live.min,c:'me',t:`📋 Cambias la mentalidad: ${E.STYLES[d.k][0]}.`}]); liveUI(); },
  lmTalk(d){ feed([E.mgrTalk(G.live,d.k)]); $('#lmsg').innerHTML=''; runM(); },
  lmInjAuto(){ E.mgrForceInjSub(G.live); $('#lmsg').innerHTML=''; liveUI(); runM(); }, lmInj10(){ const L=G.live; const i=L.on.indexOf(L.pend.inj); L.on[i]=null; L.pend=null; $('#lmsg').innerHTML=''; liveUI(); runM(); },
+ lm2d(){ U.v2d=!U.v2d; const w=$('#l2dw'); if(w) w.hidden=!U.v2d; $('#lfeed').style.height=U.v2d?'170px':''; $('#lfeed').style.marginTop=U.v2d?'8px':''; $('#l2db').textContent='Vista 2D: '+(U.v2d?'sí':'no'); if(U.v2d) place2d(); if(G.live&&!G.live.done&&!G.live.pend&&!U.lmPaused) runM(); },
  lmSpeed(){ U.mult=(U.mult||1)>=4?1:(U.mult||1)*2; $('#lsx').textContent=U.mult; if(!G.live.done&&!G.live.pend&&!U.lmPaused) runM(); },
  lmPause(){ const b=$('#lpb'); if(!U.lmPaused){ clearInterval(U.timer); U.lmPaused=true; b.textContent='Reanudar'; } else { U.lmPaused=false; b.textContent='Pausa'; runM(); } },
  lmRest(){ clearInterval(U.timer); const L=G.live; L.pend&&E.mgrForceInjSub(L); E.mgrSimRest(L); feed(L.log.slice(-6)); liveUI(); $('#lmsg').innerHTML=''; $('#lctl').innerHTML='<button class="btn pri" data-act="lmEnd">Ver resumen</button>'; },
- lmEnd(){ clearInterval(U.timer); U.lmPaused=false; openReport(E.mgrFinish(G.live)); },
+ lmEnd(){ clearInterval(U.timer); V2.timers.forEach(clearTimeout); V2.timers=[]; U.lmPaused=false; openReport(E.mgrFinish(G.live)); },
 });
 function chg(t){
  const k=t.dataset.chg; const mc=U.mc;
@@ -383,5 +422,6 @@ function chg(t){
  if(k==='lpress'&&G.live){ G.live.press=t.value; feed([{m:G.live.min,c:'me',t:`📋 Ahora con ${E.PRESS[t.value][0].toLowerCase()}.`}]); return true; }
  return false;
 }
+if(U.v2d===undefined) U.v2d=true;
 window.MGR={render, cont, auto, chg, plModal};
 })();
